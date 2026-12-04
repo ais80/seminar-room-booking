@@ -1953,7 +1953,7 @@ body {
     color: #000000 !important;
   }
 
-  .nhs-header, .calendar-toolbar, .status-actions, .mobile-bottom-bar, .modal-footer, .btn-slot-action, .badge-book-now, .door-url-config, .modal-header {
+  .nhs-header, .dummy-test-banner, .calendar-toolbar, .status-actions, .mobile-bottom-bar, .modal-footer, .btn-slot-action, .badge-book-now, .door-url-config, .modal-header {
     display: none !important;
   }
 
@@ -2423,4 +2423,184 @@ body {
   .form-group {
     margin-bottom: 0.7rem;
   }
+}
+
+/* ==========================================================================
+   Dummy Test Banner & Feedback Modal
+   ========================================================================== */
+.dummy-test-banner {
+  background: linear-gradient(90deg, #fff4d6 0%, #ffe8a3 100%);
+  border-bottom: 2px solid #d97706;
+  color: #78350f;
+  padding: 0.55rem 1rem;
+  font-size: 0.86rem;
+}
+
+[data-theme="dark"] .dummy-test-banner {
+  background: linear-gradient(90deg, #451a03 0%, #78350f 100%);
+  border-bottom-color: #f59e0b;
+  color: #fef3c7;
+}
+
+.dummy-test-banner-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.dummy-test-banner-text {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.dummy-test-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: #b45309;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.74rem;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+}
+
+[data-theme="dark"] .dummy-test-badge {
+  background: #f59e0b;
+  color: #1c1917;
+}
+
+.dummy-test-feedback-btn {
+  background: #005eb8;
+  color: #ffffff;
+  border: 1px solid #004c97;
+  border-radius: var(--radius-sm);
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.dummy-test-feedback-btn:hover {
+  background: #004c97;
+}
+
+.btn-header-feedback {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.45);
+  font-weight: 700;
+}
+
+.fb-pill-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.3rem;
+}
+
+.fb-pill-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin: 0;
+  font-weight: 500;
+}
+
+.fb-pill-option input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fb-pill-option span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  text-align: center;
+  transition: all 0.15s ease;
+}
+
+.fb-pill-option input[type="radio"]:checked + span {
+  background: #e6f0fa;
+  border-color: #005eb8;
+  color: #005eb8;
+  font-weight: 700;
+  box-shadow: 0 0 0 1px #005eb8;
+}
+
+[data-theme="dark"] .fb-pill-option input[type="radio"]:checked + span {
+  background: rgba(0, 94, 184, 0.28);
+  border-color: #60a5fa;
+  color: #93c5fd;
+  box-shadow: 0 0 0 1px #60a5fa;
+}
+
+.fb-pill-option:hover span {
+  border-color: #005eb8;
+}
+
+.fb-detected-badge {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #166534;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+[data-theme="dark"] .fb-detected-badge {
+  background: rgba(22, 101, 52, 0.35);
+  color: #86efac;
+}
+
+.fb-status-msg {
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.84rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.fb-status-msg.success {
+  background: #dcfce7;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.fb-status-msg.error {
+  background: #fee2e2;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+[data-theme="dark"] .fb-status-msg.success {
+  background: rgba(22, 101, 52, 0.3);
+  border-color: #22c55e;
+  color: #bbf7d0;
+}
+
+[data-theme="dark"] .fb-status-msg.error {
+  background: rgba(153, 27, 27, 0.3);
+  border-color: #ef4444;
+  color: #fecaca;
 }

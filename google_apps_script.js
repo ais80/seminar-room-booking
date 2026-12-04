@@ -1,4 +1,4 @@
-﻿/**
+/**
  * ============================================================================
  * NHS University Hospitals Birmingham - Seminar Room Booking Backend API
  * Google Apps Script Web App for Google Sheet ID:
@@ -349,6 +349,9 @@ function setupSpreadsheet() {
   formatHeaderRow(usersSheet, '#005EB8', userHeaders.length);
   setStandardColumnWidths(usersSheet, [100, 200, 240, 100, 140, 120, 80, 80, 80]);
 
+  // 4. Setup "Feedback" Tab
+  getOrCreateFeedbackSheet(ss);
+
   // Clean default Sheet1 if empty
   const sheet1 = ss.getSheetByName('Sheet1');
   if (sheet1 && ss.getSheets().length > 1 && sheet1.getLastRow() <= 1) {
@@ -356,7 +359,24 @@ function setupSpreadsheet() {
   }
 
   Logger.log('Setup finished in < 2 seconds.');
-  return { status: 'success', message: 'All 3 tabs successfully configured with 270 staff and rooms.' };
+  return { status: 'success', message: 'All 4 tabs (Bookings, Rooms, Users, Feedback) successfully configured.' };
+}
+
+function getOrCreateFeedbackSheet(ss) {
+  let feedbackSheet = ss.getSheetByName('Feedback');
+  if (!feedbackSheet) {
+    feedbackSheet = ss.insertSheet('Feedback', 3);
+  }
+  const feedbackHeaders = [
+    'ID', 'SubmittedAt', 'Name', 'IsAnyGood', 'InstalledPWA',
+    'EasyToUse', 'Likes', 'Dislikes', 'DeviceMode'
+  ];
+  if (feedbackSheet.getLastRow() === 0) {
+    feedbackSheet.appendRow(feedbackHeaders);
+  }
+  formatHeaderRow(feedbackSheet, '#005EB8', feedbackHeaders.length);
+  setStandardColumnWidths(feedbackSheet, [150, 180, 160, 180, 180, 160, 320, 320, 180]);
+  return feedbackSheet;
 }
 
 function setStandardColumnWidths(sheet, widths) {
@@ -381,9 +401,10 @@ function checkBackendStatus() {
   const b = ss.getSheetByName('Bookings') ? Math.max(0, ss.getSheetByName('Bookings').getLastRow() - 1) : 0;
   const u = ss.getSheetByName('Users') ? Math.max(0, ss.getSheetByName('Users').getLastRow() - 1) : 0;
   const r = ss.getSheetByName('Rooms') ? Math.max(0, ss.getSheetByName('Rooms').getLastRow() - 1) : 0;
-  Logger.log('Status: Bookings=' + b + ', Users=' + u + ', Rooms=' + r);
+  const f = ss.getSheetByName('Feedback') ? Math.max(0, ss.getSheetByName('Feedback').getLastRow() - 1) : 0;
+  Logger.log('Status: Bookings=' + b + ', Users=' + u + ', Rooms=' + r + ', Feedback=' + f);
   try {
-    SpreadsheetApp.getUi().alert('📊 Backend Status:\n\n• Bookings: ' + b + '\n• Staff Users: ' + u + '\n• Rooms: ' + r);
+    SpreadsheetApp.getUi().alert('📊 Backend Status:\n\n• Bookings: ' + b + '\n• Staff Users: ' + u + '\n• Rooms: ' + r + '\n• Feedback: ' + f);
   } catch (e) {}
 }
 
@@ -405,6 +426,7 @@ function doGet(e) {
       const bCount = ss.getSheetByName('Bookings') ? Math.max(0, ss.getSheetByName('Bookings').getLastRow() - 1) : 0;
       const uCount = ss.getSheetByName('Users') ? Math.max(0, ss.getSheetByName('Users').getLastRow() - 1) : 0;
       const rCount = ss.getSheetByName('Rooms') ? Math.max(0, ss.getSheetByName('Rooms').getLastRow() - 1) : 0;
+      const fCount = ss.getSheetByName('Feedback') ? Math.max(0, ss.getSheetByName('Feedback').getLastRow() - 1) : 0;
       return jsonResponse({
         status: 'ok',
         sheetId: ss.getId(),
@@ -412,6 +434,7 @@ function doGet(e) {
         bookingsCount: bCount,
         usersCount: uCount,
         roomsCount: rCount,
+        feedbackCount: fCount,
         serverTime: new Date().toISOString()
       });
     }
@@ -432,6 +455,13 @@ function doGet(e) {
 
     if (action === 'getRooms') {
       const sheet = ss.getSheetByName('Rooms');
+      if (!sheet || sheet.getLastRow() < 2) return jsonResponse({ status: 'success', data: [] });
+      const rows = getSheetDataAsObjects(sheet);
+      return jsonResponse({ status: 'success', data: rows });
+    }
+
+    if (action === 'getFeedback') {
+      const sheet = ss.getSheetByName('Feedback');
       if (!sheet || sheet.getLastRow() < 2) return jsonResponse({ status: 'success', data: [] });
       const rows = getSheetDataAsObjects(sheet);
       return jsonResponse({ status: 'success', data: rows });
@@ -626,6 +656,25 @@ function doPost(e) {
       const b = payload.booking || {};
       const res = sendCalendarInviteEmail(b);
       return jsonResponse({ status: 'success', emailResult: res });
+    }
+
+    // 7. Save User Feedback to "Feedback" Tab
+    if (action === 'saveFeedback' || action === 'addFeedback') {
+      const sheet = getOrCreateFeedbackSheet(ss);
+      const fb = payload.feedback || {};
+      const fbId = fb.id || ('FB-' + new Date().getTime());
+      sheet.appendRow([
+        fbId,
+        fb.submittedAt || new Date().toISOString(),
+        fb.name || 'Anonymous',
+        fb.isAnyGood || '',
+        fb.installedPwa || '',
+        fb.easyToUse || '',
+        fb.likes || '',
+        fb.dislikes || '',
+        fb.deviceMode || ''
+      ]);
+      return jsonResponse({ status: 'success', action: 'inserted', id: fbId });
     }
 
     return jsonResponse({ status: 'error', message: 'Unknown POST action: ' + action });

@@ -36,6 +36,16 @@
     elements.quickBookBtn = document.getElementById("quick-book-btn");
     elements.btnBookSession = document.getElementById("btn-book-session");
     elements.printDoorSignBtn = document.getElementById("print-door-sign-btn");
+    elements.feedbackToggleBtn = document.getElementById("feedback-toggle-btn");
+    elements.bannerFeedbackBtn = document.getElementById("banner-feedback-btn");
+    elements.feedbackModal = document.getElementById("feedback-modal");
+    elements.feedbackForm = document.getElementById("feedback-form");
+    elements.fbName = document.getElementById("fb-name");
+    elements.fbLikes = document.getElementById("fb-likes");
+    elements.fbDislikes = document.getElementById("fb-dislikes");
+    elements.fbPwaDetectedBadge = document.getElementById("fb-pwa-detected-badge");
+    elements.feedbackStatusMsg = document.getElementById("feedback-status-msg");
+    elements.btnSubmitFeedback = document.getElementById("btn-submit-feedback");
     elements.adminToggleBtn = document.getElementById("admin-toggle-btn");
     elements.adminActiveBar = document.getElementById("admin-active-bar");
     elements.themeToggleBtn = document.getElementById("theme-toggle-btn");
@@ -2150,6 +2160,99 @@
     document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("open"));
   }
 
+  // =========================================================================
+  // Prototype Test Feedback Modal & Submission
+  // =========================================================================
+  function isRunningAsPwa() {
+    return Boolean(
+      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function openFeedbackModal() {
+    if (!elements.feedbackModal || !elements.feedbackForm) return;
+    closeAllModals();
+    elements.feedbackForm.reset();
+
+    if (elements.feedbackStatusMsg) {
+      elements.feedbackStatusMsg.style.display = "none";
+      elements.feedbackStatusMsg.textContent = "";
+      elements.feedbackStatusMsg.className = "fb-status-msg";
+    }
+    if (elements.btnSubmitFeedback) {
+      elements.btnSubmitFeedback.disabled = false;
+      elements.btnSubmitFeedback.textContent = "Submit Feedback";
+    }
+
+    const standalone = isRunningAsPwa();
+    if (elements.fbPwaDetectedBadge) {
+      elements.fbPwaDetectedBadge.style.display = standalone ? "inline-flex" : "none";
+    }
+    if (standalone) {
+      const pwaYes = elements.feedbackForm.querySelector('input[name="fb-installed-pwa"][value="Yes - Installed PWA"]');
+      if (pwaYes) pwaYes.checked = true;
+    }
+
+    elements.feedbackModal.classList.add("open");
+  }
+
+  async function handleFeedbackSubmit(e) {
+    e.preventDefault();
+    if (!elements.feedbackForm || !window.SyncEngine) return;
+
+    const isAnyGoodEl = elements.feedbackForm.querySelector('input[name="fb-is-any-good"]:checked');
+    const installedPwaEl = elements.feedbackForm.querySelector('input[name="fb-installed-pwa"]:checked');
+    const easyToUseEl = elements.feedbackForm.querySelector('input[name="fb-easy-to-use"]:checked');
+
+    const deviceMode = `${isRunningAsPwa() ? "PWA Standalone" : "Browser"} (${window.innerWidth}x${window.innerHeight})`;
+    const feedback = {
+      id: "FB-" + Date.now(),
+      submittedAt: new Date().toISOString(),
+      name: (elements.fbName && elements.fbName.value.trim()) || "Anonymous",
+      isAnyGood: isAnyGoodEl ? isAnyGoodEl.value : "",
+      installedPwa: installedPwaEl ? installedPwaEl.value : "",
+      easyToUse: easyToUseEl ? easyToUseEl.value : "",
+      likes: elements.fbLikes ? elements.fbLikes.value.trim() : "",
+      dislikes: elements.fbDislikes ? elements.fbDislikes.value.trim() : "",
+      deviceMode: deviceMode
+    };
+
+    if (elements.btnSubmitFeedback) {
+      elements.btnSubmitFeedback.disabled = true;
+      elements.btnSubmitFeedback.textContent = "Sending...";
+    }
+    if (elements.feedbackStatusMsg) {
+      elements.feedbackStatusMsg.style.display = "none";
+    }
+
+    const res = await window.SyncEngine.submitFeedbackToGoogleSheets(feedback);
+
+    if (res && res.success) {
+      if (elements.feedbackStatusMsg) {
+        elements.feedbackStatusMsg.className = "fb-status-msg success";
+        elements.feedbackStatusMsg.textContent = "✅ Thank you! Your feedback has been saved to the spreadsheet.";
+        elements.feedbackStatusMsg.style.display = "block";
+      }
+      if (elements.btnSubmitFeedback) {
+        elements.btnSubmitFeedback.textContent = "Submitted ✓";
+      }
+      setTimeout(() => {
+        closeAllModals();
+      }, 1400);
+    } else {
+      if (elements.feedbackStatusMsg) {
+        elements.feedbackStatusMsg.className = "fb-status-msg error";
+        elements.feedbackStatusMsg.textContent = "⚠️ Could not reach the spreadsheet (" + (res && res.error ? res.error : "network error") + "). Your feedback was saved locally.";
+        elements.feedbackStatusMsg.style.display = "block";
+      }
+      if (elements.btnSubmitFeedback) {
+        elements.btnSubmitFeedback.disabled = false;
+        elements.btnSubmitFeedback.textContent = "Retry Submit";
+      }
+    }
+  }
+
   // Event Listeners Setup
   
   // =========================================================================
@@ -2498,6 +2601,9 @@
 
     // Door Sign & QR Code Management
     elements.printDoorSignBtn.onclick = openDoorSignModal;
+    if (elements.feedbackToggleBtn) elements.feedbackToggleBtn.onclick = openFeedbackModal;
+    if (elements.bannerFeedbackBtn) elements.bannerFeedbackBtn.onclick = openFeedbackModal;
+    if (elements.feedbackForm) elements.feedbackForm.onsubmit = handleFeedbackSubmit;
     elements.printSignActionBtn.onclick = () => window.print();
 
     if (elements.btnCopyDoorUrl) {

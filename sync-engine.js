@@ -1692,6 +1692,42 @@
       }
     }
 
+    async submitFeedbackToGoogleSheets(feedback) {
+      if (!feedback) return { success: false, error: "No feedback provided." };
+
+      // Always keep a local copy as fallback
+      try {
+        const key = "qe_seminar_feedback_v1";
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        existing.push(feedback);
+        localStorage.setItem(key, JSON.stringify(existing));
+      } catch (e) {}
+
+      if (!this.isGoogleSheetsConfigured()) {
+        return { success: false, error: "Google Sheets webhook URL is not configured." };
+      }
+
+      const cleanUrl = this.config.googleWebAppUrl.trim();
+      try {
+        const res = await fetch(cleanUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "saveFeedback", feedback: feedback })
+        });
+        if (!res.ok) {
+          throw new Error("HTTP error " + res.status);
+        }
+        const json = await res.json();
+        if (json.status === "success") {
+          return { success: true, id: json.id };
+        }
+        return { success: false, error: json.message || "Failed to save feedback." };
+      } catch (err) {
+        console.warn("Google Sheets submit feedback error:", err);
+        return { success: false, error: err.message };
+      }
+    }
+
     initSupabaseSync() {
       if (!this.isSupabaseConfigured()) return;
       
