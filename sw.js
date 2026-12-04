@@ -1,5 +1,5 @@
 // QE Pharmacy Seminar Room Booking - Service Worker (PWA Offline Cache)
-const CACHE_NAME = "qe-room-booking-v1.0.1";
+const CACHE_NAME = "qe-room-booking-v1.0.2";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

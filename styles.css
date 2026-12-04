@@ -2328,47 +2328,117 @@ body {
 }
 
 @media (max-width: 768px) {
+  html, body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  .nhs-header {
+    position: relative;
+  }
   .nhs-header-inner {
     flex-wrap: wrap;
-    gap: 0.6rem;
-    padding: 0.65rem 0.85rem;
+    gap: 0.45rem;
+    padding: 0.5rem 0.75rem;
   }
-  .header-actions {
+  .nhs-title-group h1 {
+    font-size: 0.96rem;
+  }
+  .nhs-title-group p {
+    font-size: 0.7rem;
+  }
+  .nhs-header-actions {
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
     width: 100%;
     justify-content: flex-start;
   }
+  .btn-header {
+    padding: 0.28rem 0.52rem;
+    font-size: 0.74rem;
+  }
+  .sync-badge {
+    padding: 0.22rem 0.5rem;
+    font-size: 0.7rem;
+  }
+  /* QR Sign & Feedback are in the mobile bottom bar, so hide duplicates in top header on phones */
+  #print-door-sign-btn,
+  #feedback-toggle-btn {
+    display: none;
+  }
+  .dummy-test-banner {
+    padding: 0.38rem 0.75rem;
+    font-size: 0.76rem;
+    line-height: 1.3;
+  }
+  .dummy-test-banner-inner {
+    gap: 0.4rem;
+  }
+  .dummy-test-badge {
+    font-size: 0.66rem;
+    padding: 0.14rem 0.45rem;
+  }
+  .dummy-test-feedback-btn {
+    padding: 0.24rem 0.55rem;
+    font-size: 0.72rem;
+  }
   .app-container,
   main.main-content {
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-    padding-bottom: 5.5rem;
+    padding: 0.65rem 0.65rem 5.5rem;
   }
-  .date-navigator {
+  .calendar-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.6rem 0.7rem;
+  }
+  .date-nav-group {
     width: 100%;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 0.4rem;
+    gap: 0.35rem;
   }
-  .view-switcher,
+  .view-tabs {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .view-tabs .tab-btn {
+    text-align: center;
+    justify-content: center;
+    padding: 0.4rem 0.35rem;
+    font-size: 0.78rem;
+  }
   .filter-group {
     width: 100%;
   }
-  .site-tabs {
+  .site-tabs-group {
     overflow-x: auto;
     flex-wrap: nowrap;
     -webkit-overflow-scrolling: touch;
     padding-bottom: 0.25rem;
   }
+  .site-tab-pill {
+    flex-shrink: 0;
+  }
 }
 
 @media (max-width: 480px) {
-  .nhs-header-title {
-    font-size: 0.95rem;
+  .nhs-logo-badge {
+    font-size: 1rem;
+    padding: 0.1rem 0.42rem;
   }
-  .nhs-header-subtitle {
-    font-size: 0.72rem;
+  .nhs-title-group h1 {
+    font-size: 0.9rem;
+  }
+  .nhs-title-group p {
+    font-size: 0.68rem;
+  }
+  .dummy-test-banner-inner {
+    flex-direction: row;
+    align-items: center;
+  }
+  .dummy-test-feedback-btn {
+    display: none;
   }
   .slot-time-col {
     flex: 0 0 64px;
